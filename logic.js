@@ -1,0 +1,5 @@
+function metres(a,b){const r=x=>x*Math.PI/180;const h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lng-a.lng)/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));}
+function ranked(all){const open=all.filter(r=>r.status!=='Fixed');return all.map(r=>({...r,risk:r.status==='Fixed'?0:r.sev*10+(r.count-1)*12+open.filter(o=>o.id!==r.id&&metres(o,r)<150).length*5})).sort((a,b)=>b.risk-a.risk);}
+function segment(p,a,b){const k=Math.cos(p.lat*Math.PI/180),x=(a[1]-p.lng)*k,y=a[0]-p.lat,dx=(b[1]-a[1])*k,dy=b[0]-a[0],t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x+t*dx,y+t*dy)*111195;}
+function routeHazards(points,reports){const hazards=reports.filter(r=>r.status!=='Fixed').map(r=>({...r,distance:Math.round(points.slice(1).reduce((m,b,i)=>Math.min(m,segment(r,points[i],b)),Infinity))})).filter(r=>r.distance<=100);return {hazards,score:hazards.reduce((s,r)=>s+r.risk,0),highRisk:hazards.filter(r=>r.risk>=60).length};}
+module.exports={metres,ranked,routeHazards};

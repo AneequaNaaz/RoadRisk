@@ -1,0 +1,12 @@
+node_modules
+uploads
+roadrisk.db
+
+model/.venv/
+*.pt
+.env
+.env.*
+node_modules/
+*.db
+*.db-*
+uploads/

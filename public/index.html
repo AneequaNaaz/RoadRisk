@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadRisk Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#eef0f1;--panel:#fff;--ink:#20262b;--muted:#5d6870;--line:#cfd5d9;--sign:#f7c600;--danger:#c62f23;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1b2024;--panel:#252c31;--ink:#eef1f2;--muted:#a3adb4;--line:#3c464d;--danger:#ff6b5e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif}
+header{background:var(--sign);color:#20262b;padding:10px 16px;border-bottom:6px dashed #20262b}
+h1{margin:0;font-size:24px;font-weight:800}h2{font-size:17px;margin:0 0 8px}
+main{display:grid;grid-template-columns:340px 1fr;gap:12px;padding:12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+#map{height:68vh;min-height:360px;border-radius:6px}
+label{display:block;margin-top:8px;font-weight:600}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px;width:100%}
+button{cursor:pointer;font-weight:600;margin-top:8px}
+.primary{background:var(--sign);color:#20262b;border-color:var(--sign)}
+canvas{max-width:100%;margin-top:8px;display:none}
+.muted{color:var(--muted);margin:6px 0}
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.item b.score{font-size:24px;color:var(--danger);min-width:44px}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:4px}
+.item button,.item select{width:auto;margin:0}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+[hidden]{display:none!important} nav button{max-width:240px} #account{margin:12px} #account input{margin:4px 0} #dashboard{padding:12px;font-weight:bold} .item{flex-wrap:wrap} 
+:root{--bg:#f1f5f9;--panel:#fff;--ink:#17283b;--muted:#64748b;--line:#dce4ed;--sign:#facc15;color-scheme:light}header{background:#14263b;color:white;border:0;padding:22px 32px}header span{font-size:14px;color:#aab9ca;font-weight:400}header div{color:#cbd5e1}section{border-radius:16px;padding:20px;box-shadow:0 4px 18px #14263b09}button,input,select,textarea{border-radius:8px;padding:10px}button:hover{border-color:#64748b}#authScreen{min-height:80vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top left,#e0eaf5,transparent 65%)}#account{width:min(440px,100%);padding:32px}.eyebrow{font-size:11px;letter-spacing:2px;color:#64748b;margin-bottom:14px}.switch{display:flex;gap:8px}#workspace{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:85vh}aside{background:#14263b;color:#fff;padding:24px 16px}aside button{background:#223951;color:#fff;border-color:#344b64;text-align:left}aside p{color:#cbd5e1}.content{min-width:0}main{padding:20px;gap:18px;grid-template-columns:minmax(250px,310px) minmax(0,1fr)}main.admin{grid-template-columns:1fr}#map{height:48vh;min-height:300px;border-radius:16px}.routeInputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.routeCard{border:1px solid var(--line);border-left:5px solid;border-radius:8px;padding:12px;margin:8px 0}.routeCard p{margin:4px 0}#dashboard{display:flex;gap:12px;padding:0;margin:12px 0}.metric{flex:1;background:#f1f5f9;padding:16px;border-radius:12px}.metric strong,.metric span{display:block}.metric strong{font-size:28px}.chartRow{display:grid;grid-template-columns:130px 1fr;gap:12px;margin:8px 0}progress{width:100%;accent-color:#2563eb}#accountMsg{color:#b91c1c}@media(max-width:900px){#workspace{grid-template-columns:1fr}aside{display:flex;flex-wrap:wrap;gap:8px;align-items:center}aside button{width:auto}main{grid-template-columns:1fr}.routeInputs{grid-template-columns:1fr}} 
+</style>
+</head>
+<body>
+<header><h1>RoadRisk <span> / mobility intelligence</span></h1><div>Report hazards. Plan informed journeys.</div></header>
+<div id="authScreen" hidden><section id="account"><div class="eyebrow">WELCOME TO ROADRISK</div><h2 id="authTitle">Citizen sign in</h2><p class="muted">Access your road safety workspace.</p><div class="switch"><button id="citizenTab">Citizen</button><button id="adminTab">Authority</button></div><div id="citizenFields"><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" placeholder="8+ characters"></label><button id="citizenLogin" class="primary">Sign in</button><button id="register">Create an account</button></div><div id="adminLogin" hidden><label>Authority password<input id="pass" type="password"></label><button id="login" class="primary">Sign in</button></div><p id="accountMsg" role="status"></p></section></div>
+<div id="workspace" hidden><aside><h2>Workspace</h2><p id="roleLabel"></p><button id="navMap">Map & reports</button><button id="navRoute">Route analysis</button><button id="navMine">My activity</button><button id="logout">Sign out</button></aside><div class="content">
+<main id="main">
+<section id="reportPanel">
+  <h2>Report a hazard</h2>
+  <label for="photo">Road photo (optional)</label>
+  <input type="file" id="photo" accept="image/*">
+  <canvas id="preview"></canvas>
+  <p id="detect" class="muted"></p>
+  <label for="type">Hazard type</label>
+  <select id="type"><option>Pothole</option><option>Damaged road</option><option>Unsafe location</option><option>Waterlogging</option></select>
+  <label for="sev">Severity</label>
+  <select id="sev"><option value="1">1 - Minor</option><option value="2">2</option><option value="3" selected>3 - Moderate</option><option value="4">4</option><option value="5">5 - Dangerous</option></select>
+  <label for="note">Note</label>
+  <textarea id="note" rows="2" maxlength="200" placeholder="Near the bus stop, left lane"></textarea>
+  <button id="gps">Use my location</button>
+  <p id="loc" class="muted">Or click the map to drop a pin.</p>
+  <button id="save" class="primary">Submit report</button>
+  <p id="msg" class="muted" role="status"></p>
+</section>
+<div class="right">
+  <div id="map"></div><section id="routePanel"><h2>Route risk analysis</h2><p class="muted">Search a place in India or choose a point on the map.</p><div class="routeInputs"><div><label>Starting location<input id="startText" placeholder="e.g. Majestic, Bengaluru"></label><button id="startSearch">Search places</button><select id="startResults" hidden aria-label="Starting place results"></select><button id="startRoute">Pick on map</button><button id="routeGPS">Use current location</button></div><div><label>Destination<input id="endText" placeholder="e.g. Electronic City"></label><button id="endSearch">Search places</button><select id="endResults" hidden aria-label="Destination results"></select><button id="endRoute">Pick on map</button></div></div><button id="runRoute" class="primary">Analyse routes</button><p id="routeMsg" role="status"></p><div id="routeResults"></div><small>Place search: OpenStreetMap / Nominatim. Routes: OSRM.</small></section>
+  <section>
+    <h2 id="listTitle">Reported hazards</h2><div id="dashboard"></div><div id="charts"></div><select id="filter"><option value="">All statuses</option><option>Reported</option><option>In progress</option><option>Fixed</option></select>
+    <p id="stats" class="muted"></p>
+    <div id="list"></div>
+    </section>
+</div>
+</main></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let mine=[], mineOnly=false, registering=false;
+let reports = [], token = sessionStorage.getItem('token') || '';
+let picked = null, pin = null, thumb = '';
+let role=sessionStorage.getItem("role")||"", portal="citizen", routeMode="", start=null,end=null,routeLine=null;
+
+const map = L.map('map').setView([12.9716, 77.5946], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+const heat = L.heatLayer([], {radius: 35, blur: 25, minOpacity: .4});
+const markers = L.layerGroup().addTo(map);
+
+function setLocation(lat, lng) {
+  picked = {lat, lng};
+  if (pin) pin.setLatLng(picked); else pin = L.marker(picked).addTo(map);
+  $('loc').textContent = `Pin set at ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
+map.on('click', e => {if(routeMode){const p=[e.latlng.lat,e.latlng.lng];if(routeMode==='start'){start=p;$('startText').value=p.join(', ');}else{end=p;$('endText').value=p.join(', ');} $('routeMsg').textContent=routeMode+' selected: '+p.map(x=>x.toFixed(5)).join(', ');routeMode='';}else if(portal==='citizen')setLocation(e.latlng.lat,e.latlng.lng);});
+$('gps').onclick = () => {
+  if (!navigator.geolocation) return $('loc').textContent = 'No GPS here. Click the map instead.';
+  $('loc').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(
+    p => { setLocation(p.coords.latitude, p.coords.longitude); map.setView(picked, 17); },
+    () => $('loc').textContent = 'Location unavailable. Allow access or click the map.',
+    {enableHighAccuracy: true, timeout: 10000});
+};
+
+// Heuristic detector: finds the largest dark patch and checks how rough it is
+function analyse(canvas) {
+  const {width: w, height: h} = canvas;
+  const d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+  const g = new Float32Array(w * h);
+  for (let i = 0; i < g.length; i++) g[i] = .299*d[i*4] + .587*d[i*4+1] + .114*d[i*4+2];
+  const top = Math.floor(h / 3) * w; // skip sky and buildings
+  let sum = 0;
+  for (let i = top; i < g.length; i++) sum += g[i];
+  const limit = sum / (g.length - top) * .7;
+  const seen = new Uint8Array(w * h);
+  let best = null;
+  for (let s = top; s < g.length; s++) {
+    if (seen[s] || g[s] >= limit) continue;
+    const stack = [s]; seen[s] = 1;
+    const b = {n: 0, edge: 0, x1: w, y1: h, x2: 0, y2: 0};
+    while (stack.length) {
+      const i = stack.pop(), x = i % w, y = (i - x) / w;
+      b.n++;
+      b.x1 = Math.min(b.x1, x); b.x2 = Math.max(b.x2, x);
+      b.y1 = Math.min(b.y1, y); b.y2 = Math.max(b.y2, y);
+      if (x < w-1 && y < h-1) b.edge += Math.abs(g[i]-g[i+1]) + Math.abs(g[i]-g[i+w]);
+      for (const j of [x > 0 ? i-1 : -1, x < w-1 ? i+1 : -1, i-w, i+w]) {
+        if (j >= top && j < g.length && !seen[j] && g[j] < limit) { seen[j] = 1; stack.push(j); }
+      }
+    }
+    if (!best || b.n > best.n) best = b;
+  }
+  if (!best) return {score: 0};
+  const area = best.n / (g.length - top);
+  const rough = best.edge / best.n;
+  const sizeScore = area < .01 || area > .6 ? 0 : Math.min(1, area / .12);
+  return {score: Math.round(sizeScore * 60 + Math.min(1, rough / 30) * 40), box: best};
+}
+
+$('photo').onchange = e => {
+  const file = e.target.files[0];
+  thumb = ''; $('preview').style.display = 'none'; $('detect').textContent = '';
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = $('preview'), ctx = c.getContext('2d');
+    c.width = 300; c.height = Math.round(300 * img.height / img.width);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.style.display = 'block';
+    thumb = c.toDataURL('image/jpeg', .5);
+    const r = analyse(c);
+    if (r.score >= 50) {
+      const b = r.box;
+      ctx.strokeStyle = '#f7c600'; ctx.lineWidth = 3;
+      ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+      $('type').value = 'Pothole';
+      $('sev').value = r.score >= 75 ? '4' : '3';
+      $('detect').textContent = `Possible pothole (score ${r.score}/100). Please check the box and severity.`;
+    } else {
+      $('detect').textContent = `No clear pothole (score ${r.score}/100). You can still report it.`;
+    }
+    URL.revokeObjectURL(img.src);
+    const f=new FormData();f.append('photo',file);api('/api/detect',{method:'POST',body:f}).then(data=>{if($('photo').files[0]!==file)return; $('detect').textContent=data.predictions.length?'Trained model: possible pothole ('+Math.round(Math.max(...data.predictions.map(p=>p.confidence))*100)+'% confidence). Verify manually.':'Trained model: no pothole detected; verify manually.';if(data.predictions.length)$('type').value='Pothole';}).catch(()=>{if($('photo').files[0]===file)$('detect').textContent+=' (Heuristic only; trained model unavailable.)';});
+  };
+  img.onerror = () => $('detect').textContent = 'Could not read that image. Try a JPG or PNG.';
+  img.src = URL.createObjectURL(file);
+};
+
+async function api(url, options = {}) {
+  const res = await fetch(url, {...options,headers:{...options.headers,'x-token':token}});
+  if(res.status===401 && token && !['/api/login','/api/register'].includes(url)){clearSession();updatePortal();}
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text; if (cls) e.className = cls;
+  return e;
+}
+async function load() {
+  if(!token)return; try { reports = await api('/api/reports'); if(role==='citizen')mine=await api('/api/mine'); render(); }
+  catch (e) { $('stats').textContent = 'Cannot reach the server.'; }
+}
+function render() {
+  const open = reports.filter(r => r.status !== 'Fixed');
+  $('stats').textContent = `${open.length} open, ${reports.length - open.length} fixed, ${open.filter(r => r.risk >= 60).length} high risk`;
+  $('dashboard').replaceChildren(); $('charts').replaceChildren(); if(role==='admin'){for(const v of ['Reported','In progress','Fixed']){const n=reports.filter(r=>r.status===v).length;const card=el('div','', 'metric');card.append(el('strong',n),el('span',v));$('dashboard').append(card);const bar=el('div',v+' · '+n,'chartRow');const meter=document.createElement('progress');meter.max=Math.max(1,reports.length);meter.value=n;bar.append(meter);$('charts').append(bar);}}
+  heat.setLatLngs(open.map(r => [r.lat, r.lng, Math.min(1, r.risk / 80)]));
+  markers.clearLayers();
+  $('list').replaceChildren();
+  if (!reports.length) $('list').append(el('p', 'No reports yet. Submit one.', 'muted'));
+  reports.forEach(r => {
+    if (r.status !== 'Fixed')
+      L.circleMarker([r.lat, r.lng], {radius: 7, color: '#20262b', weight: 2, fillColor: r.risk >= 60 ? '#c62f23' : '#f7c600', fillOpacity: 1})
+        .bindPopup(el('span', `${r.type}, ${r.count} report(s). ${r.note}`)).addTo(markers);
+    if(mineOnly&&!mine.includes(r.id))return;
+    if ($('filter').value && r.status !== $('filter').value) return;
+    const row = el('div', '', 'item'), info = el('div', '');
+    info.append(el('strong', r.type), el('div', `${r.status}. Severity ${r.sev}, reported ${r.count}×. ${r.note}`, 'muted'));
+    row.append(el('b', r.risk, 'score'));
+    if (r.photo) { const i = new Image(); i.src = r.photo; i.alt = 'Road damage'; row.append(i); }
+    const view = el('button', 'View');
+    view.onclick = () => { map.setView([r.lat, r.lng], 17); $('map').scrollIntoView({behavior: 'smooth'}); };
+    row.append(info, view);
+    if(portal==='citizen' && role==='citizen' && r.status!=='Fixed') {const confirm=el('button','Confirm');confirm.onclick=async()=>{try{await api('/api/reports/'+r.id+'/confirm',{method:'POST',headers:{'x-token':token}});load();}catch(e){alert(e.message);}};row.append(confirm);}
+    if(portal==='admin' && role==='admin') {const controls=el('div','');const st=document.createElement('select');['Reported','In progress','Fixed'].forEach(v=>st.add(new Option(v,v,false,v===r.status)));const note=document.createElement('input');note.placeholder='Repair note';const photo=document.createElement('input');photo.type='file';photo.accept='image/jpeg,image/png,image/webp';const save=el('button','Save update');save.onclick=async()=>{const f=new FormData();f.append('status',st.value);f.append('note',note.value);if(photo.files[0])f.append('photo',photo.files[0]);try{await api('/api/reports/'+r.id,{method:'PATCH',headers:{'x-token':token},body:f});load();}catch(e){alert(e.message);}};controls.append(st,note,photo,save);row.append(controls);}
+    const history=el('button','Repair history');history.onclick=async()=>{try{const data=await api('/api/reports/'+r.id+'/history');const box=el('div','');for(const h of data){box.append(el('p',h.created+' · '+h.status+' · '+h.note));if(h.photo){const img=new Image();img.src=h.photo;img.alt='Repair evidence';box.append(img);}}if(!data.length)box.textContent='No repair updates';row.append(box);history.disabled=true;}catch(e){alert(e.message);}};row.append(history);
+    $('list').append(row);
+  });
+}
+$('save').onclick = async () => {
+  if (!picked) return $('msg').textContent = 'Set a location first: use GPS or click the map.';
+  const form = new FormData();
+  Object.entries({...picked, type: $('type').value, sev: $('sev').value, note: $('note').value.trim()})
+    .forEach(([k, v]) => form.append(k, v));
+  if ($('photo').files[0]) form.append('photo', $('photo').files[0]);
+  $('save').disabled = true;
+  try {
+    const {duplicate} = await api('/api/reports', {method: 'POST', headers:{'x-token':token}, body: form});
+    $('msg').textContent = duplicate ? 'Repeat report found nearby. Added to its count.' : 'Report submitted.';
+    $('note').value = ''; $('photo').value = ''; $('preview').style.display = 'none'; $('detect').textContent = '';
+    map.removeLayer(pin); pin = picked = null;
+    $('loc').textContent = 'Or click the map to drop a pin.';
+    load();
+  } catch (e) { $('msg').textContent = e.message; }
+  $('save').disabled = false;
+};
+function clearSession(){token=role='';reports=[];mine=[];mineOnly=false;sessionStorage.removeItem('token');sessionStorage.removeItem('role');if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(pin){map.removeLayer(pin);pin=null;}picked=start=end=null;routeMode='';for(const id of ['startText','endText','note','photo'])$(id).value='';for(const id of ['routeResults','routeMsg','msg','detect'])$(id).textContent='';$('preview').style.display='none';for(const id of ['startResults','endResults']){$(id).replaceChildren();$(id).hidden=true;}}
+function updatePortal(){const active=!!token; $('workspace').hidden=!active;$('authScreen').hidden=active;portal=active?role:portal;$('citizenFields').hidden=portal==='admin';$('adminLogin').hidden=portal!=='admin';$('authTitle').textContent=portal==='admin'?'Authority sign in':registering?'Create citizen account':'Citizen sign in';$('citizenLogin').textContent=registering?'Register':'Sign in';$('register').textContent=registering?'Back to sign in':'Create an account';$('roleLabel').textContent=role==='admin'?'Authority dashboard':'Citizen dashboard';for(const id of ['reportPanel','routePanel','navRoute','navMine'])$(id).hidden=role!=='citizen';$('main').classList.toggle('admin',role==='admin');$('dashboard').hidden=role!=='admin';$('charts').hidden=role!=='admin';$('listTitle').textContent=role==='admin'?'Authority repair queue':mineOnly?'My reports & confirmations':'Reported hazards';if (active) {
+    requestAnimationFrame(() => {
+        map.invalidateSize();
+        if (!map.hasLayer(heat)) heat.addTo(map);
+        render();
+    });
+} else {
+    if (map.hasLayer(heat)) map.removeLayer(heat);
+}}
+async function sign(url,body){$('accountMsg').textContent='Signing in…';try{const data=await api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});token=data.token;role=data.role;sessionStorage.setItem('token',token);sessionStorage.setItem('role',role);$('password').value='';$('pass').value='';$('accountMsg').textContent='';updatePortal();load();}catch(e){$('accountMsg').textContent=e.message;}}
+$('register').onclick=()=>{registering=!registering;updatePortal();};$('citizenLogin').onclick=()=>sign(registering?'/api/register':'/api/login',{email:$('email').value,password:$('password').value,role:'citizen'});$('login').onclick=()=>sign('/api/login',{password:$('pass').value,role:'admin'});$('logout').onclick=async()=>{try{await api('/api/logout',{method:'POST'});}finally{clearSession();portal='citizen';updatePortal();}};$('citizenTab').onclick=()=>{portal='citizen';registering=false;updatePortal();};$('adminTab').onclick=()=>{portal='admin';updatePortal();};$('filter').onchange=render;
+$('navMap').onclick=()=>{mineOnly=false;updatePortal();$('map').scrollIntoView();};$('navRoute').onclick=()=>$('routePanel').scrollIntoView({behavior:'smooth'});$('navMine').onclick=()=>{mineOnly=true;$('filter').value='';updatePortal();$('listTitle').scrollIntoView();};
+for(const key of ['start','end']){const input=$(key+'Text'),select=$(key+'Results');input.oninput=()=>{if(key==='start')start=null;else end=null;select.hidden=true;};const search=async()=>{try{const places=await api('/api/places?q='+encodeURIComponent(input.value));select.replaceChildren(new Option('Choose a matching place',''));for(const p of places)select.add(new Option(p.label,JSON.stringify(p)));select.hidden=false;$('routeMsg').textContent=places.length?'Choose a matching address.':'No matches. Try a more specific name or pick on map.';}catch(e){$('routeMsg').textContent=e.message;}};$(key+'Search').onclick=search;input.onkeydown=e=>{if(e.key==='Enter')search();};select.onchange=()=>{if(!select.value)return;const p=JSON.parse(select.value);input.value=p.label;if(key==='start')start=[p.lat,p.lng];else end=[p.lat,p.lng];};}
+$('routeGPS').onclick=()=>{if(!navigator.geolocation)return $('routeMsg').textContent='GPS unavailable';navigator.geolocation.getCurrentPosition(p=>{start=[p.coords.latitude,p.coords.longitude];$('startText').value='Current location';},()=>$('routeMsg').textContent='Location permission unavailable');};
+$('startRoute').onclick=()=>{routeMode='start';$('routeMsg').textContent='Click start on map';$('map').scrollIntoView();};$('endRoute').onclick=()=>{routeMode='end';$('routeMsg').textContent='Click destination on map';$('map').scrollIntoView();};$('runRoute').onclick=async()=>{if(!start||!end)return $('routeMsg').textContent='Choose both locations from search results or map';$('runRoute').disabled=true;$('routeResults').replaceChildren();if(routeLine){map.removeLayer(routeLine);routeLine=null;}try{const res=await fetch('https://router.project-osrm.org/route/v1/driving/'+[start,end].map(p=>p.slice().reverse().join(',')).join(';')+'?overview=full&geometries=geojson&alternatives=true',{signal:AbortSignal.timeout(20000)});const data=await res.json();if(!res.ok||!data.routes?.length)throw Error('Routing service unavailable');const results=await Promise.all(data.routes.map(async r=>({r,risk:await api('/api/route-risk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:r.geometry.coordinates.map(p=>p.slice().reverse())})})})));results.sort((a,b)=>a.risk.score-b.risk.score);routeLine=L.featureGroup().addTo(map);const colors=['#15803d','#d97706','#b91c1c'];results.forEach(({r,risk},i)=>{const color=colors[Math.min(i,2)];L.geoJSON(r.geometry,{style:{color,weight:i===0?7:4,opacity:.8}}).addTo(routeLine);const card=el('div','', 'routeCard');card.style.borderLeftColor=color;card.append(el('strong',i===0?'Lowest reported risk':'Alternative '+(i+1)),el('p',`${(r.distance/1000).toFixed(1)} km · ${Math.round(r.duration/60)} min · ${risk.hazards.length} hazards · score ${risk.score}`));$('routeResults').append(card);});map.fitBounds(routeLine.getBounds());$('routeMsg').textContent=`${results.length} route(s) returned. Based on reported hazards only; not a guarantee of safety.`;}catch(e){$('routeMsg').textContent=e.message;}finally{$('runRoute').disabled=false;}};
+(async()=>{if(token){try{role=(await api('/api/session')).role;}catch{clearSession();}}updatePortal();load();})();
+</script></body></html>

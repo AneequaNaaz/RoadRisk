@@ -31,12 +31,21 @@ canvas{max-width:100%;margin-top:8px;display:none}
 @media(max-width:760px){main{grid-template-columns:1fr}}
 [hidden]{display:none!important} nav button{max-width:240px} #account{margin:12px} #account input{margin:4px 0} #dashboard{padding:12px;font-weight:bold} .item{flex-wrap:wrap} 
 :root{--bg:#f1f5f9;--panel:#fff;--ink:#17283b;--muted:#64748b;--line:#dce4ed;--sign:#facc15;color-scheme:light}header{background:#14263b;color:white;border:0;padding:22px 32px}header span{font-size:14px;color:#aab9ca;font-weight:400}header div{color:#cbd5e1}section{border-radius:16px;padding:20px;box-shadow:0 4px 18px #14263b09}button,input,select,textarea{border-radius:8px;padding:10px}button:hover{border-color:#64748b}#authScreen{min-height:80vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top left,#e0eaf5,transparent 65%)}#account{width:min(440px,100%);padding:32px}.eyebrow{font-size:11px;letter-spacing:2px;color:#64748b;margin-bottom:14px}.switch{display:flex;gap:8px}#workspace{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:85vh}aside{background:#14263b;color:#fff;padding:24px 16px}aside button{background:#223951;color:#fff;border-color:#344b64;text-align:left}aside p{color:#cbd5e1}.content{min-width:0}main{padding:20px;gap:18px;grid-template-columns:minmax(250px,310px) minmax(0,1fr)}main.admin{grid-template-columns:1fr}#map{height:48vh;min-height:300px;border-radius:16px}.routeInputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.routeCard{border:1px solid var(--line);border-left:5px solid;border-radius:8px;padding:12px;margin:8px 0}.routeCard p{margin:4px 0}#dashboard{display:flex;gap:12px;padding:0;margin:12px 0}.metric{flex:1;background:#f1f5f9;padding:16px;border-radius:12px}.metric strong,.metric span{display:block}.metric strong{font-size:28px}.chartRow{display:grid;grid-template-columns:130px 1fr;gap:12px;margin:8px 0}progress{width:100%;accent-color:#2563eb}#accountMsg{color:#b91c1c}@media(max-width:900px){#workspace{grid-template-columns:1fr}aside{display:flex;flex-wrap:wrap;gap:8px;align-items:center}aside button{width:auto}main{grid-template-columns:1fr}.routeInputs{grid-template-columns:1fr}} 
+#identityFields{border:1px solid #dce4ed;border-radius:12px;padding:12px;margin:14px 0;min-width:0}#identityFields legend{font-weight:700;color:#14263b}.demoNotice{background:#fff7d6;border-radius:8px;padding:10px;color:#705400;font-size:13px}.checkline{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:400}.checkline input{width:auto;margin-top:4px}#identityFields details{font-size:12px;margin-top:10px;overflow-wrap:anywhere}#identityFields ul{padding-left:17px}#demoBadge{background:#d1fae5;color:#065f46;padding:8px;border-radius:8px;font-size:13px}
 </style>
 </head>
 <body>
 <header><h1>RoadRisk <span> / mobility intelligence</span></h1><div>Report hazards. Plan informed journeys.</div></header>
-<div id="authScreen" hidden><section id="account"><div class="eyebrow">WELCOME TO ROADRISK</div><h2 id="authTitle">Citizen sign in</h2><p class="muted">Access your road safety workspace.</p><div class="switch"><button id="citizenTab">Citizen</button><button id="adminTab">Authority</button></div><div id="citizenFields"><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" placeholder="8+ characters"></label><button id="citizenLogin" class="primary">Sign in</button><button id="register">Create an account</button></div><div id="adminLogin" hidden><label>Authority password<input id="pass" type="password"></label><button id="login" class="primary">Sign in</button></div><p id="accountMsg" role="status"></p></section></div>
-<div id="workspace" hidden><aside><h2>Workspace</h2><p id="roleLabel"></p><button id="navMap">Map & reports</button><button id="navRoute">Route analysis</button><button id="navMine">My activity</button><button id="logout">Sign out</button></aside><div class="content">
+<div id="authScreen" hidden><section id="account"><div class="eyebrow">WELCOME TO ROADRISK</div><h2 id="authTitle">Citizen sign in</h2><p class="muted">Access your road safety workspace.</p><div class="switch"><button id="citizenTab">Citizen</button><button id="adminTab">Authority</button></div><div id="citizenFields"><label>Email<input id="email" type="email" autocomplete="email"></label><label>Password<input id="password" type="password" autocomplete="current-password" placeholder="8+ characters"></label><fieldset id="identityFields" hidden>
+<legend>Aadhaar identity verification · Demo only</legend>
+<p class="demoNotice">Simulation using fictional records only. No UIDAI connection or SMS verification. Do not enter real Aadhaar or mobile details.</p>
+<label>Full name (test record)<input id="fullName" type="text" maxlength="100" autocomplete="off" placeholder="Ananya Sharma"></label>
+<label>Aadhaar number (12-digit test number)<input id="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="0000 0000 0001"></label>
+<label>Linked mobile number (test only)<input id="mobile" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0000000001"></label>
+<label class="checkline"><input id="demoConsent" type="checkbox"> I understand these are fictional test records, not real identity verification.</label>
+<details><summary>Available fictional test records</summary><ul><li>Ananya Sharma — 000000000001 / 0000000001</li><li>Rahul Kumar — 000000000002 / 0000000002</li><li>Priya Reddy — 000000000003 / 0000000003</li></ul><small>Each test identity can be linked to one account.</small></details>
+</fieldset><button id="citizenLogin" class="primary">Sign in</button><button id="register">Create an account</button></div><div id="adminLogin" hidden><label>Authority password<input id="pass" type="password"></label><button id="login" class="primary">Sign in</button></div><p id="accountMsg" role="status"></p></section></div>
+<div id="workspace" hidden><aside><h2>Workspace</h2><p id="roleLabel"></p><p id="demoBadge" hidden>✓ Demo identity matched</p><button id="navMap">Map & reports</button><button id="navRoute">Route analysis</button><button id="navMine">My activity</button><button id="logout">Sign out</button></aside><div class="content">
 <main id="main">
 <section id="reportPanel">
   <h2>Report a hazard</h2>
@@ -68,7 +77,7 @@ canvas{max-width:100%;margin-top:8px;display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let mine=[], mineOnly=false, registering=false;
+let mine=[], mineOnly=false, registering=false, upgrading=false;
 let reports = [], token = sessionStorage.getItem('token') || '';
 let picked = null, pin = null, thumb = '';
 let role=sessionStorage.getItem("role")||"", portal="citizen", routeMode="", start=null,end=null,routeLine=null;
@@ -161,7 +170,7 @@ async function api(url, options = {}) {
   const res = await fetch(url, {...options,headers:{...options.headers,'x-token':token}});
   if(res.status===401 && token && !['/api/login','/api/register'].includes(url)){clearSession();updatePortal();}
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
+  if (!res.ok) throw Object.assign(new Error(data.error),{code:data.code});
   return data;
 }
 function el(tag, text, cls) {
@@ -218,8 +227,9 @@ $('save').onclick = async () => {
   $('save').disabled = false;
 };
 function clearSession(){token=role='';reports=[];mine=[];mineOnly=false;sessionStorage.removeItem('token');sessionStorage.removeItem('role');if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(pin){map.removeLayer(pin);pin=null;}picked=start=end=null;routeMode='';for(const id of ['startText','endText','note','photo'])$(id).value='';for(const id of ['routeResults','routeMsg','msg','detect'])$(id).textContent='';$('preview').style.display='none';for(const id of ['startResults','endResults']){$(id).replaceChildren();$(id).hidden=true;}}
-function updatePortal(){const active=!!token; $('workspace').hidden=!active;$('authScreen').hidden=active;portal=active?role:portal;$('citizenFields').hidden=portal==='admin';$('adminLogin').hidden=portal!=='admin';$('authTitle').textContent=portal==='admin'?'Authority sign in':registering?'Create citizen account':'Citizen sign in';$('citizenLogin').textContent=registering?'Register':'Sign in';$('register').textContent=registering?'Back to sign in':'Create an account';$('roleLabel').textContent=role==='admin'?'Authority dashboard':'Citizen dashboard';for(const id of ['reportPanel','routePanel','navRoute','navMine'])$(id).hidden=role!=='citizen';$('main').classList.toggle('admin',role==='admin');$('dashboard').hidden=role!=='admin';$('charts').hidden=role!=='admin';$('listTitle').textContent=role==='admin'?'Authority repair queue':mineOnly?'My reports & confirmations':'Reported hazards';if (active) {
+function updatePortal(){const active=!!token; $('workspace').hidden=!active;$('authScreen').hidden=active;portal=active?role:portal;$('identityFields').hidden=!(registering||upgrading)||portal==='admin';$('demoBadge').hidden=!(active&&role==='citizen');$('citizenFields').hidden=portal==='admin';$('adminLogin').hidden=portal!=='admin';$('authTitle').textContent=portal==='admin'?'Authority sign in':registering?'Create citizen account':upgrading?'Verify existing account':'Citizen sign in';$('citizenLogin').textContent=registering?'Verify & register':upgrading?'Verify & sign in':'Sign in';$('register').textContent=(registering||upgrading)?'Back to sign in':'Create an account';$('roleLabel').textContent=role==='admin'?'Authority dashboard':'Citizen dashboard';for(const id of ['reportPanel','routePanel','navRoute','navMine'])$(id).hidden=role!=='citizen';$('main').classList.toggle('admin',role==='admin');$('dashboard').hidden=role!=='admin';$('charts').hidden=role!=='admin';$('listTitle').textContent=role==='admin'?'Authority repair queue':mineOnly?'My reports & confirmations':'Reported hazards';if (active) {
     requestAnimationFrame(() => {
+        if (!token || $('workspace').hidden) return;
         map.invalidateSize();
         if (!map.hasLayer(heat)) heat.addTo(map);
         render();
@@ -227,8 +237,38 @@ function updatePortal(){const active=!!token; $('workspace').hidden=!active;$('a
 } else {
     if (map.hasLayer(heat)) map.removeLayer(heat);
 }}
-async function sign(url,body){$('accountMsg').textContent='Signing in…';try{const data=await api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});token=data.token;role=data.role;sessionStorage.setItem('token',token);sessionStorage.setItem('role',role);$('password').value='';$('pass').value='';$('accountMsg').textContent='';updatePortal();load();}catch(e){$('accountMsg').textContent=e.message;}}
-$('register').onclick=()=>{registering=!registering;updatePortal();};$('citizenLogin').onclick=()=>sign(registering?'/api/register':'/api/login',{email:$('email').value,password:$('password').value,role:'citizen'});$('login').onclick=()=>sign('/api/login',{password:$('pass').value,role:'admin'});$('logout').onclick=async()=>{try{await api('/api/logout',{method:'POST'});}finally{clearSession();portal='citizen';updatePortal();}};$('citizenTab').onclick=()=>{portal='citizen';registering=false;updatePortal();};$('adminTab').onclick=()=>{portal='admin';updatePortal();};$('filter').onchange=render;
+function clearIdentity(){for(const id of ['fullName','aadhaar','mobile'])$(id).value='';$('demoConsent').checked=false;}
+async function sign(url,body){
+  const button=url==='/api/login'&&body.role==='admin'?$('login'):$('citizenLogin');
+  button.disabled=true;
+  $('accountMsg').textContent='Checking credentials…';
+  try{
+    const data=await api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    token=data.token;role=data.role;
+    sessionStorage.setItem('token',token);sessionStorage.setItem('role',role);
+    $('password').value='';$('pass').value='';$('accountMsg').textContent='';
+    registering=upgrading=false;clearIdentity();updatePortal();load();
+  }catch(e){
+    if(e.code==='DEMO_VERIFICATION_REQUIRED'){upgrading=true;updatePortal();}
+    $('accountMsg').textContent=e.message;
+  }finally{button.disabled=false;}
+}
+$('register').onclick=()=>{if(upgrading){upgrading=false;registering=false;}else registering=!registering;clearIdentity();$('accountMsg').textContent='';updatePortal();};
+$('citizenLogin').onclick=()=>{
+  const body={email:$('email').value,password:$('password').value,role:'citizen'};
+  if(registering||upgrading){
+    const aadhaar=$('aadhaar').value.replace(/\s/g,''),mobile=$('mobile').value.trim(),fullName=$('fullName').value.trim();
+    if(!/^00000000000[123]$/.test(aadhaar)||!/^000000000[123]$/.test(mobile)||!fullName||!$('demoConsent').checked)
+      return $('accountMsg').textContent='Use a fictional test identity and check the consent box. Do not enter real Aadhaar or mobile details.';
+    Object.assign(body,{aadhaar,mobile,fullName,demoConsent:true});
+  }
+  sign(registering?'/api/register':'/api/login',body);
+};
+$('login').onclick=()=>sign('/api/login',{password:$('pass').value,role:'admin'});
+$('logout').onclick=async()=>{try{await api('/api/logout',{method:'POST'});}finally{clearSession();portal='citizen';registering=upgrading=false;clearIdentity();updatePortal();}};
+$('citizenTab').onclick=()=>{portal='citizen';registering=upgrading=false;clearIdentity();$('accountMsg').textContent='';updatePortal();};
+$('adminTab').onclick=()=>{portal='admin';registering=upgrading=false;clearIdentity();$('accountMsg').textContent='';updatePortal();};
+$('filter').onchange=render;
 $('navMap').onclick=()=>{mineOnly=false;updatePortal();$('map').scrollIntoView();};$('navRoute').onclick=()=>$('routePanel').scrollIntoView({behavior:'smooth'});$('navMine').onclick=()=>{mineOnly=true;$('filter').value='';updatePortal();$('listTitle').scrollIntoView();};
 for(const key of ['start','end']){const input=$(key+'Text'),select=$(key+'Results');input.oninput=()=>{if(key==='start')start=null;else end=null;select.hidden=true;};const search=async()=>{try{const places=await api('/api/places?q='+encodeURIComponent(input.value));select.replaceChildren(new Option('Choose a matching place',''));for(const p of places)select.add(new Option(p.label,JSON.stringify(p)));select.hidden=false;$('routeMsg').textContent=places.length?'Choose a matching address.':'No matches. Try a more specific name or pick on map.';}catch(e){$('routeMsg').textContent=e.message;}};$(key+'Search').onclick=search;input.onkeydown=e=>{if(e.key==='Enter')search();};select.onchange=()=>{if(!select.value)return;const p=JSON.parse(select.value);input.value=p.label;if(key==='start')start=[p.lat,p.lng];else end=[p.lat,p.lng];};}
 $('routeGPS').onclick=()=>{if(!navigator.geolocation)return $('routeMsg').textContent='GPS unavailable';navigator.geolocation.getCurrentPosition(p=>{start=[p.coords.latitude,p.coords.longitude];$('startText').value='Current location';},()=>$('routeMsg').textContent='Location permission unavailable');};
